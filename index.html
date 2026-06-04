@@ -1,0 +1,100 @@
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
+import ProductCard from '../components/ProductCard';
+
+const HomePage = () => {
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+
+  useEffect(() => {
+    fetchProducts();
+    fetchCategories();
+  }, [selectedCategory]);
+
+  const fetchProducts = async () => {
+    try {
+      const url = selectedCategory
+        ? `/api/products?category=${selectedCategory}`
+        : '/api/products';
+      const response = await axios.get(url);
+      setProducts(response.data);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      setLoading(false);
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const response = await axios.get('/api/categories');
+      setCategories(response.data);
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    }
+  };
+
+  if (loading) {
+    return <div className="text-center py-12">লোড হচ্ছে...</div>;
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-12">
+      {/* Hero Section */}
+      <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg p-12 mb-12">
+        <h1 className="text-4xl font-bold mb-4">Mashrafi Store এ স্বাগতম</h1>
+        <p className="text-xl">সেরা মানের পণ্য, সেরা দামে। আপনার প্রয়োজনের সবকিছু এক জায়গায়।</p>
+      </div>
+
+      {/* Categories */}
+      <div className="mb-12">
+        <h2 className="text-2xl font-bold mb-6">বিভাগ</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <button
+            onClick={() => setSelectedCategory(null)}
+            className={`p-4 rounded-lg font-semibold transition ${
+              selectedCategory === null
+                ? 'bg-blue-600 text-white'
+                : 'bg-gray-200 hover:bg-gray-300'
+            }`}
+          >
+            সকল পণ্য
+          </button>
+          {categories.map(cat => (
+            <button
+              key={cat._id}
+              onClick={() => setSelectedCategory(cat._id)}
+              className={`p-4 rounded-lg font-semibold transition ${
+                selectedCategory === cat._id
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-200 hover:bg-gray-300'
+              }`}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Products Grid */}
+      <div>
+        <h2 className="text-2xl font-bold mb-6">পণ্যসমূহ</h2>
+        {products.length === 0 ? (
+          <div className="text-center py-12 text-gray-500">
+            কোন পণ্য পাওয়া যায়নি।
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {products.map(product => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default HomePage;
